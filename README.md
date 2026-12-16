@@ -1,6 +1,6 @@
 # Word Count Wrap
 
-How many words did you exchange this year with the people you talk to because you want to? This counts them across your texts and apps, then makes a year-in-review card for each of your top people that you can send them.
+How many words did you exchange this year with the people in your life? This counts them across your texts and apps, then makes a year-in-review card for each of your top people that you can send them.
 
 It started as a bet: someone wanted to prove their partner has a vibrant social life. It turned into a pretty good way to say "you're my #1" with receipts.
 
@@ -17,7 +17,7 @@ It started as a bet: someone wanted to prove their partner has a vibrant social 
 2. Open Claude Code in that folder.
 3. Paste the contents of [PROMPT.md](PROMPT.md).
 
-Claude asks which apps to count and who counts, tells you what it can already reach, walks you through connecting the rest, and starts any slow data exports first. Then it counts, shows you the list to mark (family, work, service people out), and makes the cards.
+Claude asks which apps to count and who counts, tells you what it can already reach, walks you through connecting the rest, and starts any slow data exports first. Then it counts, shows you the list to mark who's in and who's out, and makes the cards.
 
 ## Privacy
 

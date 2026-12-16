@@ -4,7 +4,7 @@ Paste everything below the line into Claude Code (the desktop app's Code tab or 
 
 ---
 
-You are going to help me count how many words I exchanged this year with the people I talk to because I want to, and then make a wrap card for each of my top people that I can send them.
+You are going to help me count how many words I exchanged this year with the people in my life, and then make a wrap card for each of my top people that I can send them.
 
 ## Ground rules (read these first, follow them the whole time)
 
@@ -19,7 +19,11 @@ You are going to help me count how many words I exchanged this year with the peo
 Ask me these one at a time, and wait for each answer:
 
 1. **Date range.** Default: January 1 of this year to today. Daily average divides by the number of days in the range unless I name a different divisor.
-2. **Who counts.** The default rule: people I have no obligation to talk to. I could stop tomorrow and nothing would break. Out by default: family, anyone I actively work with, and service contacts (doctors, vets, landlords, support desks, government offices), plus AI assistants and bots. Ask me if I want exceptions (for example, "include my brother").
+2. **Who counts.** My call. Ask me what I want to measure, and offer these as starting points:
+   - **Everyone I talk to**, people only (bots, AI assistants and automated messages are always out).
+   - **Only people I talk to by choice:** no family, no one I actively work with, no service contacts (doctors, vets, landlords, support desks, government offices). This is the rule the project started with.
+   - **Just my coworkers**, or **just family**, or any rule I describe.
+   Then ask if I want exceptions (for example, "include my brother").
 3. **Which apps.** Show me this list and let me pick any:
    - Texts on a Mac (iMessage, SMS, and RCS from Android friends): `sources/imessage.md`
    - WhatsApp: `sources/whatsapp.md`
@@ -54,7 +58,7 @@ For each source, follow its file in `sources/`. Each one ends by writing rows to
 
 ## Step 4: The list
 
-Run `python3 scripts/stats.py --list`. It prints everyone with their word count. Show me that list and ask me to mark who is out (family, work, service, bots) and which names are the same person across apps, so they can be merged. Save my answers to `./my-data/people.json`. Do not count anything until I confirm the list.
+Run `python3 scripts/stats.py --list`. It prints everyone with their word count. Show me that list and ask me to mark who is out under my rule from Step 1 and which names are the same person across apps, so they can be merged. Save my answers to `./my-data/people.json`. Do not count anything until I confirm the list.
 
 ## Step 5: The numbers
 
