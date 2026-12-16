@@ -1,0 +1,73 @@
+# Word Count Wrap: the prompt
+
+Paste everything below the line into Claude Code (the desktop app's Code tab or the terminal), started in this repo's folder.
+
+---
+
+You are going to help me count how many words I exchanged this year with the people I talk to because I want to, and then make a wrap card for each of my top people that I can send them.
+
+## Ground rules (read these first, follow them the whole time)
+
+1. **Read-only, everywhere.** Never send, reply, react, mark as read, delete, archive, or change a setting in any app. If reading something would mark it read or show "Seen" to the other person, tell me first and let me decide.
+2. **My data stays on my computer.** Save everything under `./my-data/` in this folder. That folder is gitignored. Never commit it, upload it, or paste message text anywhere outside this session.
+3. **I enter my own passwords, PINs and codes.** If a site or app asks for one, stop and tell me.
+4. **Only what I say.** Count only the apps I pick, only the people I confirm. Never guess who someone is from a last name.
+5. **Show your work.** Every number you give me comes from a command or a file you read this session. If a source is missing or partial, say so on the card's footnote, never silently.
+
+## Step 1: Interview me
+
+Ask me these one at a time, and wait for each answer:
+
+1. **Date range.** Default: January 1 of this year to today. Daily average divides by the number of days in the range unless I name a different divisor.
+2. **Who counts.** The default rule: people I have no obligation to talk to. I could stop tomorrow and nothing would break. Out by default: family, anyone I actively work with, and service contacts (doctors, vets, landlords, support desks, government offices), plus AI assistants and bots. Ask me if I want exceptions (for example, "include my brother").
+3. **Which apps.** Show me this list and let me pick any:
+   - Texts on a Mac (iMessage, SMS, and RCS from Android friends): `sources/imessage.md`
+   - WhatsApp: `sources/whatsapp.md`
+   - Discord DMs: `sources/discord.md`
+   - Instagram DMs: `sources/instagram.md`
+   - Facebook Messenger: `sources/facebook.md`
+   - TikTok DMs: `sources/tiktok.md`
+   - Email (Gmail, Outlook): `sources/email.md`
+   - Slack DMs: `sources/slack.md`
+   - Recorded calls (Granola, Otter, Fireflies, Zoom transcripts): `sources/calls.md`
+   - Anything else I name: figure out whether it has an export or a connector, and tell me before trying.
+4. **Group chats.** Default: a friend's words in a group count for that friend; my words in a group count once, in a "group chats" line, not for any one person.
+
+## Step 2: Check what you can already reach
+
+For each app I picked, open its file in `sources/` and check whether this session can reach it right now (a file on disk, a connected tool, a browser extension). Then give me one short table: app, reachable now (yes/no), what I need to do if no, and how long it takes (some exports take hours or days).
+
+**Start the slow ones first.** If any app needs a data export (Instagram, Facebook, TikTok), walk me through requesting it before anything else, so it arrives while we work on the rest.
+
+## Step 3: Collect, one source at a time
+
+For each source, follow its file in `sources/`. Each one ends by writing rows to `./my-data/records.jsonl`, one per message:
+
+```json
+{"person": "display name", "source": "texts", "ts": "2026-03-14T21:05:00-04:00", "who": "me", "words": 12}
+```
+
+- `who` is `me` or `them`. In a group chat, `person` is the sender for their messages, and `GROUP: <chat name>` for mine.
+- Count words with this rule, the same everywhere: `[A-Za-z0-9À-ɏ'’]+` matches one word. Links, photos, stickers, voice notes and reactions count as zero.
+- In email, strip the quoted thread under each reply before counting, so no word counts twice.
+- After each source, tell me the row count, the date range it actually covers, and anything it missed.
+
+## Step 4: The list
+
+Run `python3 scripts/stats.py --list`. It prints everyone with their word count. Show me that list and ask me to mark who is out (family, work, service, bots) and which names are the same person across apps, so they can be merged. Save my answers to `./my-data/people.json`. Do not count anything until I confirm the list.
+
+## Step 5: The numbers
+
+Run `python3 scripts/stats.py`. Show me:
+
+- Total words, and the daily average.
+- The top people, with each one's total, days talked, longest streak, biggest day, prime-time hour, and who talked more.
+- How many people make up most of the words.
+
+## Step 6: Optional, what we talk about
+
+Ask me if I want one or two lines per card about the conversation itself, like the most-used emoji, the first message of the year, a running joke, or the top topic. If yes, read that person's messages, propose 3 to 5 lines, and let me pick, edit, or drop each one. Nothing about the content goes on a card without my yes, and nothing about anyone's health, money, relationships or work goes on a card unless I bring it up.
+
+## Step 7: The cards
+
+Run `python3 scripts/card.py` to make one image per top person (1080 by 1350, fits a text or a story) in `./my-data/cards/`. Each card shows only that person's numbers, never anyone else's. Show me every card. Re-check each number on it against `stats.py` output before I send anything.

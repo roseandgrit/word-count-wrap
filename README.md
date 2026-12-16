@@ -1,0 +1,40 @@
+# Word Count Wrap
+
+How many words did you exchange this year with the people you talk to because you want to? This counts them across your texts and apps, then makes a year-in-review card for each of your top people that you can send them.
+
+It started as a bet: someone wanted to prove their partner has a vibrant social life. It turned into a pretty good way to say "you're my #1" with receipts.
+
+## What you need
+
+- Claude Code (the Claude desktop app's Code tab, or the terminal).
+- A Mac, for texts (iMessage, SMS, and Android friends' texts) and the WhatsApp desktop app. The other sources work on any computer.
+- For Instagram, Facebook, Discord and Slack: the Claude in Chrome extension, or the app's data export.
+- For email and Slack: the Gmail, Outlook or Slack connector in Claude.
+
+## How to run it
+
+1. Download this repo (green Code button > Download ZIP) and unzip it, or `git clone` it.
+2. Open Claude Code in that folder.
+3. Paste the contents of [PROMPT.md](PROMPT.md).
+
+Claude asks which apps to count and who counts, tells you what it can already reach, walks you through connecting the rest, and starts any slow data exports first. Then it counts, shows you the list to mark (family, work, service people out), and makes the cards.
+
+## Privacy
+
+- **Read-only.** Nothing is sent, marked read, or changed in any app. Where reading would show "Seen" to someone, Claude asks first.
+- **Your data stays on your computer**, in `my-data/`, which git ignores.
+- **You type your own passwords and PINs.**
+- **Cards show one person's numbers each.** Nobody sees how they rank against anyone by name.
+
+## What's in here
+
+| File | What it does |
+|---|---|
+| [PROMPT.md](PROMPT.md) | The prompt you paste into Claude |
+| [sources/](sources/) | One guide per app: how to reach it, collect it, and what it can miss |
+| [scripts/imessage.py](scripts/imessage.py) | Texts on a Mac, read-only |
+| [scripts/whatsapp.py](scripts/whatsapp.py) | WhatsApp desktop app on a Mac, read-only |
+| [scripts/stats.py](scripts/stats.py) | Totals, daily average, days talked, streaks, biggest day, prime time, who talked more |
+| [scripts/card.py](scripts/card.py) | One 1080 by 1350 card per person |
+
+Every source writes to the same format in `my-data/records.jsonl`, one row per message: who, when, which app, how many words. Words are counted the same way everywhere, and links, photos, stickers, voice notes and reactions count as zero.
