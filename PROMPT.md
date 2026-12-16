@@ -83,3 +83,5 @@ Ask me if I want one or two lines per card about the conversation itself, like t
 ## Step 7: The cards
 
 Run `python3 scripts/card.py` to make one image per top person (1080 by 1350, fits a text or a story) in `./my-data/cards/`. Each card shows only that person's numbers, never anyone else's. Show me every card. Re-check each number on it against `stats.py` output before I send anything.
+
+Then make my summary card for the whole year: `python3 scripts/card.py --me <my name> --summary`. It shows my total, daily average, top five with bars, how many people make up most of my words, days I talked to anyone, my busiest day and month, prime time, top app, my share of the words, and my longest streak. It names my top five, so ask me first whether I want it with names or with `--no-names` (#1 to #5 instead), and offer both if I'm not sure. Re-check its numbers against `stats.py` too.

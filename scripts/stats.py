@@ -46,10 +46,33 @@ for i, p in enumerate(ranked, 1):
     people.append(dict(rank=i, name=p, words=w, per_day=round(w / (divisor or span)), days=len(day), span=span, streak=best,
         big_day=big[0].isoformat(), big_day_words=big[1], prime=hour(hrs.most_common(1)[0][0]),
         me_pct=round(100 * me / (me + them)) if me + them else 0, sources=sorted({r['source'] for r in R})))
+day_all = collections.Counter(); month = collections.Counter(); hrs_all = collections.Counter(); app = collections.Counter(); me_all = them_all = 0
+for r in keep:
+    t = dt.datetime.fromisoformat(r['ts'])
+    if r['words']: day_all[t.date()] += r['words']; month[t.strftime('%Y-%m')] += r['words']; app[r['source']] += r['words']
+    hrs_all[t.hour] += 1
+    if r['who'] == 'me': me_all += r['words']
+    else: them_all += r['words']
+cum = n_most = 0
+for q in people:
+    cum += q['words']; n_most += 1
+    if cum >= 0.8 * total: break
+bd = day_all.most_common(1)[0] if day_all else (start, 0)
+bm = month.most_common(1)[0] if month else ('', 0)
+overall = dict(people=len(people), most_n=n_most, most_pct=round(100 * cum / total) if total else 0,
+               days_any=len(day_all), big_day=bd[0].isoformat(), big_day_words=bd[1], big_month=bm[0], big_month_words=bm[1],
+               prime=hour(hrs_all.most_common(1)[0][0]) if hrs_all else '', top_app=app.most_common(1)[0][0] if app else '',
+               top_app_pct=round(100 * app.most_common(1)[0][1] / total) if app and total else 0,
+               apps={k: v for k, v in app.most_common()},
+               me_pct=round(100 * me_all / (me_all + them_all)) if me_all + them_all else 0)
 res = dict(start=start.isoformat(), end=end.isoformat(), days=span, divisor=divisor or span, total=total,
-           per_day=round(total / (divisor or span)), people=people)
+           per_day=round(total / (divisor or span)), overall=overall, people=people)
 json.dump(res, open(os.path.join(DATA, 'stats.json'), 'w'), indent=1)
-print(f"{total:,} words, {start} to {end}, about {res['per_day']:,} a day\n")
+print(f"{total:,} words, {start} to {end}, about {res['per_day']:,} a day")
+o = overall
+print(f"{o['people']} people; {o['most_n']} of them are {o['most_pct']}% of the words. Talked to someone on {o['days_any']} of {span} days.")
+print(f"Busiest day {o['big_day']} ({o['big_day_words']:,}), busiest month {o['big_month']} ({o['big_month_words']:,}), prime time {o['prime']}.")
+print(f"Top app {o['top_app']} ({o['top_app_pct']}%). You wrote {o['me_pct']}% of the words.\n")
 cum = 0
 for q in people[:max(top_n, 15)]:
     cum += q['words']
