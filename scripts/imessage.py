@@ -40,10 +40,10 @@ for cid, me, hid, d, text, blob, react, item in db.execute(q, (int(s.timestamp()
     if react or item: continue
     ts = dt.datetime.fromtimestamp(d / 1e9 + APPLE).astimezone().isoformat()
     ppl = members.get(cid, set())
-    n = words(body(text, blob).replace('￼', ''))
+    t = body(text, blob).replace('\ufffc', ''); n = words(t)
     if me:
         person = label(next(iter(ppl))) if len(ppl) == 1 else 'GROUP: ' + (chatname.get(cid) or ', '.join(sorted(label(p) for p in ppl)))
-        rows.append(dict(person=person, source='texts', ts=ts, who='me', words=n))
+        rows.append(dict(person=person, source='texts', ts=ts, who='me', words=n, text=t))
     elif hid:
-        rows.append(dict(person=label(norm(hid)), source='texts', ts=ts, who='them', words=n))
+        rows.append(dict(person=label(norm(hid)), source='texts', ts=ts, who='them', words=n, text=t))
 write(rows, 'texts')

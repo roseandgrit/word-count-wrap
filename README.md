@@ -19,6 +19,12 @@ It started as a bet: someone wanted to prove their partner has a vibrant social 
 
 Claude asks which apps to count and who counts, tells you what it can already reach, walks you through connecting the rest, and starts any slow data exports first. Then it counts, shows you the list to mark who's in and who's out, and makes the cards.
 
+## Model and cost
+
+Nothing here picks a model. It runs on whatever your Claude Code is set to. Sonnet handles the setup, counting and cards fine; use Opus for the optional "what we talk about" lines if you want sharper picks.
+
+Most of the counting is done by scripts on your computer, which use no tokens. During setup each app is labeled light, medium or heavy, so you choose knowing the cost. The heavy ones are anything read through the browser (Discord, and Instagram or Facebook when you skip the export). No token estimate yet: one goes here once there is a measured run.
+
 ## Privacy
 
 - **Read-only.** Nothing is sent, marked read, or changed in any app. Where reading would show "Seen" to someone, Claude asks first.
@@ -35,6 +41,7 @@ Claude asks which apps to count and who counts, tells you what it can already re
 | [scripts/imessage.py](scripts/imessage.py) | Texts on a Mac, read-only |
 | [scripts/whatsapp.py](scripts/whatsapp.py) | WhatsApp desktop app on a Mac, read-only |
 | [scripts/stats.py](scripts/stats.py) | Totals, daily average, days talked, streaks, biggest day, prime time, who talked more |
+| [scripts/content.py](scripts/content.py) | Emoji, first messages, repeated phrases and a small sample, for the optional card lines |
 | [scripts/card.py](scripts/card.py) | One 1080 by 1350 card per person |
 
 Every source writes to the same format in `my-data/records.jsonl`, one row per message: who, when, which app, how many words. Words are counted the same way everywhere, and links, photos, stickers, voice notes and reactions count as zero.

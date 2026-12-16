@@ -11,7 +11,7 @@ for chat, kind, me, sender, t, text in db.execute(q, (s.timestamp(), e.timestamp
     if not text: continue
     group = kind == 1
     person = ('GROUP: ' + (chat or '?')) if (group and me) else ((sender or chat or '?') if group else (chat or '?'))
-    rows.append(dict(person=person, source='WhatsApp', ts=dt.datetime.fromtimestamp(t).astimezone().isoformat(), who='me' if me else 'them', words=words(text)))
+    rows.append(dict(person=person, source='WhatsApp', ts=dt.datetime.fromtimestamp(t).astimezone().isoformat(), who='me' if me else 'them', words=words(text), text=text))
 newest = max((r['ts'] for r in rows), default='none')
 print('newest message in the desktop copy:', newest[:16])
 write(rows, 'WhatsApp')

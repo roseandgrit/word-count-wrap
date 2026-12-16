@@ -24,32 +24,38 @@ Ask me these one at a time, and wait for each answer:
    - **Only people I talk to by choice:** no family, no one I actively work with, no service contacts (doctors, vets, landlords, support desks, government offices). This is the rule the project started with.
    - **Just my coworkers**, or **just family**, or any rule I describe.
    Then ask if I want exceptions (for example, "include my brother").
-3. **Which apps.** Show me this list and let me pick any:
-   - Texts on a Mac (iMessage, SMS, and RCS from Android friends): `sources/imessage.md`
-   - WhatsApp: `sources/whatsapp.md`
-   - Discord DMs: `sources/discord.md`
-   - Instagram DMs: `sources/instagram.md`
-   - Facebook Messenger: `sources/facebook.md`
-   - TikTok DMs: `sources/tiktok.md`
-   - Email (Gmail, Outlook): `sources/email.md`
-   - Slack DMs: `sources/slack.md`
-   - Recorded calls (Granola, Otter, Fireflies, Zoom transcripts): `sources/calls.md`
-   - Anything else I name: figure out whether it has an export or a connector, and tell me before trying.
+3. **Which apps.** Show me this list with the token cost of each, and let me pick any. Light means a script on my computer does the counting and Claude reads only the totals. Heavy means every screen of messages passes through Claude, so a friend I talk to daily for a year costs a lot.
+   - Texts on a Mac (iMessage, SMS, and RCS from Android friends), light: `sources/imessage.md`
+   - WhatsApp, light: `sources/whatsapp.md`
+   - Discord DMs, heavy (browser only): `sources/discord.md`
+   - Instagram DMs, light by export or heavy by browser: `sources/instagram.md`
+   - Facebook Messenger, light by export or heavy by browser: `sources/facebook.md`
+   - TikTok DMs, light (export only): `sources/tiktok.md`
+   - Email (Gmail, Outlook), medium (every email is read to strip quoted replies): `sources/email.md`
+   - Slack DMs, medium: `sources/slack.md`
+   - Recorded calls (Granola, Otter, Fireflies, Zoom transcripts), light to medium: `sources/calls.md`
+   - Anything else I name: figure out whether it has an export or a connector, tell me its cost, and ask before trying.
 4. **Group chats.** Default: a friend's words in a group count for that friend; my words in a group count once, in a "group chats" line, not for any one person.
 
 ## Step 2: Check what you can already reach
 
 For each app I picked, open its file in `sources/` and check whether this session can reach it right now (a file on disk, a connected tool, a browser extension). Then give me one short table: app, reachable now (yes/no), what I need to do if no, and how long it takes (some exports take hours or days).
 
-**Start the slow ones first.** If any app needs a data export (Instagram, Facebook, TikTok), walk me through requesting it before anything else, so it arrives while we work on the rest.
+**Let me choose the route.** Where an app has both an export and a browser route (Instagram, Facebook), lay out both and let me pick:
+- **Export:** light on tokens, both sides of every chat, nothing shows "Seen". But it takes minutes to days to arrive, and I have to request and download it myself.
+- **Browser:** starts right now. But it is heavy on tokens, opening an unread chat shows "Seen", and shared posts can add caption text.
+
+If I pick any export (including TikTok, which has no other route), walk me through requesting it before anything else, so it arrives while we work on the rest.
 
 ## Step 3: Collect, one source at a time
 
 For each source, follow its file in `sources/`. Each one ends by writing rows to `./my-data/records.jsonl`, one per message:
 
 ```json
-{"person": "display name", "source": "texts", "ts": "2026-03-14T21:05:00-04:00", "who": "me", "words": 12}
+{"person": "display name", "source": "texts", "ts": "2026-03-14T21:05:00-04:00", "who": "me", "words": 12, "text": "the message"}
 ```
+
+`text` is optional and only used by Step 6. It never leaves `my-data/`.
 
 - `who` is `me` or `them`. In a group chat, `person` is the sender for their messages, and `GROUP: <chat name>` for mine.
 - Count words with this rule, the same everywhere: `[A-Za-z0-9À-ɏ'’]+` matches one word. Links, photos, stickers, voice notes and reactions count as zero.
@@ -70,7 +76,7 @@ Run `python3 scripts/stats.py`. Show me:
 
 ## Step 6: Optional, what we talk about
 
-Ask me if I want one or two lines per card about the conversation itself, like the most-used emoji, the first message of the year, a running joke, or the top topic. If yes, read that person's messages, propose 3 to 5 lines, and let me pick, edit, or drop each one. Nothing about the content goes on a card without my yes, and nothing about anyone's health, money, relationships or work goes on a card unless I bring it up.
+Ask me if I want one or two lines per card about the conversation itself, like the most-used emoji, the first message of the year, a running joke, or the top topic. If yes, run `python3 scripts/content.py --name "<person>"` first. It works out the most-used emoji, the first message of the year from each side, repeated phrases, and the longest message on my computer, then prints a small random sample of messages. Read that output, not the whole history, and propose 3 to 5 lines. and let me pick, edit, or drop each one. Nothing about the content goes on a card without my yes, and nothing about anyone's health, money, relationships or work goes on a card unless I bring it up.
 
 ## Step 7: The cards
 
