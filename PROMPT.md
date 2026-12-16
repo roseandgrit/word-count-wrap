@@ -27,7 +27,7 @@ Ask me these one at a time, and wait for each answer:
 3. **Which apps.** Show me this list with the token cost of each, and let me pick any. Light means a script on my computer does the counting and Claude reads only the totals. Heavy means every screen of messages passes through Claude, so a friend I talk to daily for a year costs a lot.
    - Texts on a Mac (iMessage, SMS, and RCS from Android friends), light: `sources/imessage.md`
    - WhatsApp, light: `sources/whatsapp.md`
-   - Discord DMs, heavy (browser only): `sources/discord.md`
+   - Discord DMs, light with my own token (breaks Discord's terms, small risk to my account) or heavy by browser: `sources/discord.md`
    - Instagram DMs, light by export or heavy by browser: `sources/instagram.md`
    - Facebook Messenger, light by export or heavy by browser: `sources/facebook.md`
    - TikTok DMs, light (export only): `sources/tiktok.md`
@@ -44,6 +44,8 @@ For each app I picked, open its file in `sources/` and check whether this sessio
 **Let me choose the route.** Where an app has both an export and a browser route (Instagram, Facebook), lay out both and let me pick:
 - **Export:** light on tokens, both sides of every chat, nothing shows "Seen". But it takes minutes to days to arrive, and I have to request and download it myself.
 - **Browser:** starts right now. But it is heavy on tokens, opening an unread chat shows "Seen", and shared posts can add caption text.
+
+For Discord, lay out the browser route and the fast route from `sources/discord.md` the same way, including the risk to my account, and let me pick.
 
 If I pick any export (including TikTok, which has no other route), walk me through requesting it before anything else, so it arrives while we work on the rest.
 
