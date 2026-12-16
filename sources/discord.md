@@ -9,6 +9,7 @@ Discord's "Request all of my Data" package only contains messages **you** sent, 
 | Discord's rules | Within them | **Breaks them.** Discord's terms forbid scripts that act as a user account. There is a small but real risk the account gets flagged or banned |
 | Marks things read | Yes, opening a DM marks it read | No |
 | What it needs | Claude in Chrome, signed in to discord.com | The user's own Discord token, which they get and save themselves |
+| Servers | Yes, channel by channel | Yes, one command per server |
 
 ## Fast route: your own token
 
@@ -34,6 +35,22 @@ If the script says 401, the token is wrong or expired, and the user gets a fresh
 
 **Save the text on this pass.** Every row gets the message's `text` along with its count, so the card lines in Step 6 never need a second trip through Discord.
 
+## Servers
+
+Servers are out by default: a post to a big server is a post to a room, not an exchange with one person. But some servers are really just a few friends talking. Ask the user: "Any Discord servers that are really just you and a few friends?"
+
+**How a named server counts:**
+- **One other person posted in the date range:** it counts like a DM with them, the user's words included.
+- **More than one other person posted:** the group chat rule. Each friend's words count for that friend, and the user's own words count once, on a `GROUP: <server name>` line.
+
+**Fast route:**
+1. `python3 scripts/discord.py --start 2026-01-01 --end 2026-12-31 --list-servers` lists every server, smallest first, with its member count and ID. Show the user the small ones and ask which to count.
+2. For each one: `python3 scripts/discord.py --start 2026-01-01 --end 2026-12-31 --server <id>`. It reads every text channel and active thread the user can see, prints who said how much, and names any channel it could not read. Each server's rows are saved on their own, so running a server never erases the DM rows, and re-running one server replaces only that server.
+
+**Browser route:** open the server, then each text channel in it, and collect the same way as a DM (steps 3 and 4 above). Apply the same one-person or group rule.
+
+Archived threads are not read by either route.
+
 ## Both routes
 
-Bots (anything with a BOT tag) are out. Server channels are out: a post to a room is not an exchange with one person.
+Bots (anything with a BOT tag) are out. Servers count only when the user names them (see Servers above).

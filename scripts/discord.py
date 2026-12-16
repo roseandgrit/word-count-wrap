@@ -2,6 +2,11 @@
 
   python3 scripts/discord.py --start 2026-01-01 --end 2026-12-31 --list
   python3 scripts/discord.py --start 2026-01-01 --end 2026-12-31 --only "christeenah,greggunleashed"
+  python3 scripts/discord.py --start 2026-01-01 --end 2026-12-31 --list-servers
+  python3 scripts/discord.py --start 2026-01-01 --end 2026-12-31 --server 580555334360367105
+
+Servers: if only one other person posted in the date range, the server counts like a DM with them, your words
+included. If more people posted, each friend's words count for that friend and yours go on a "GROUP: <server>" line.
 
 Read sources/discord.md first: this route breaks Discord's terms and carries a small risk to your account.
 The token is read from my-data/discord.env (DISCORD_USER_TOKEN=...) or the DISCORD_USER_TOKEN environment
@@ -9,7 +14,22 @@ variable. It is never printed, logged or saved anywhere else. Only GET requests:
 or marked read.
 """
 import os, sys, json, time, datetime as dt, urllib.request, urllib.error, urllib.parse
-from common import DATA, words, write
+from common import DATA, words
+
+def save(rows, server=None):
+    """Replace only this run's slice: one server's rows, or the DM rows. Never the other Discord rows."""
+    os.makedirs(DATA, exist_ok=True)
+    path = os.path.join(DATA, 'records.jsonl')
+    keep = []
+    if os.path.exists(path):
+        for l in open(path):
+            r = json.loads(l)
+            if r['source'] != 'Discord' or (r.get('server') != server if server else r.get('server')): keep.append(l)
+    with open(path, 'w') as f:
+        f.writelines(keep)
+        for r in rows: f.write(json.dumps(r, ensure_ascii=False) + '\n')
+    ts = sorted(r['ts'] for r in rows)
+    print(f"Discord{' server ' + server if server else ' DMs'}: {len(rows)} rows" + (f", {ts[0][:10]} to {ts[-1][:10]}" if ts else ''))
 
 API = 'https://discord.com/api/v10'
 EPOCH_MS = 1420070400000
@@ -58,6 +78,60 @@ def name(u):
     return u.get('global_name') or u.get('username') or '?'
 
 me = get('/users/@me')['id']
+
+def pull(channel_id):
+    """Every kept message in the date range, oldest first."""
+    out, after, end_sf = [], snowflake(s), int(snowflake(e))
+    while True:
+        page = get(f"/channels/{channel_id}/messages", {'after': after, 'limit': 100})
+        if page is None and not out: return None  # no access to this channel
+        if not page: return out
+        page.sort(key=lambda m: int(m['id']))
+        for m in page:
+            if int(m['id']) >= end_sf: return out
+            if m.get('type') in KEEP_TYPES and not m['author'].get('bot'): out.append(m)
+        if len(page) < 100: return out
+        after = page[-1]['id']
+
+def row(m, person, extra=None):
+    text = m.get('content') or ''
+    r = dict(person=person, source='Discord', ts=dt.datetime.fromisoformat(m['timestamp']).astimezone().isoformat(),
+             who='me' if m['author']['id'] == me else 'them', words=words(text), text=text)
+    if extra: r.update(extra)
+    return r
+
+if '--list-servers' in a:
+    gs = get('/users/@me/guilds', {'with_counts': 'true'}) or []
+    for g in sorted(gs, key=lambda g: g.get('approximate_member_count') or 0):
+        print(f"{g.get('approximate_member_count', '?')} members\t{g['name']}\t{g['id']}")
+    sys.exit(0)
+
+if opt('--server'):
+    gid = opt('--server')
+    g = get(f'/guilds/{gid}') or {}
+    gname = g.get('name') or gid
+    chs = [c for c in (get(f'/guilds/{gid}/channels') or []) if c.get('type') in (0, 5)]
+    th = get(f'/guilds/{gid}/threads/active') or {}
+    chs += th.get('threads', [])
+    msgs, unreadable = [], []
+    for c in chs:
+        got = pull(c['id'])
+        if got is None: unreadable.append(c.get('name'))
+        msgs += got or []
+    others = {m['author']['id']: name(m['author']) for m in msgs if m['author']['id'] != me}
+    solo = list(others.values())[0] if len(others) == 1 else None
+    rows = []
+    for m in msgs:
+        mine = m['author']['id'] == me
+        person = solo if solo else (('GROUP: ' + gname) if mine else name(m['author']))
+        rows.append(row(m, person, {'server': gid}))
+    print(f"{gname}: {len(msgs)} messages in {len(chs)} channels, " +
+          (f"counted like a DM with {solo}" if solo else f"{len(others)} other people, counted as a group"))
+    for nm in sorted(set(others.values())): print(f"  {nm}: {sum(r['words'] for r in rows if r['person'] == nm and r['who'] == 'them'):,} words")
+    print(f"  you: {sum(r['words'] for r in rows if r['who'] == 'me'):,} words")
+    if unreadable: print(f"  channels you can't read, skipped: {', '.join(unreadable)}")
+    save(rows, gid)
+    sys.exit(0)
 chans = [c for c in get('/users/@me/channels') or [] if c.get('type') in (1, 3)]
 def label(c):
     if c['type'] == 1: return name(c['recipients'][0]) if c.get('recipients') else '?'
@@ -80,23 +154,10 @@ if '--list' in a:
 rows = []
 for c in chans:
     if only and not (handles(c) & only): continue
-    after, end_sf, n = snowflake(s), int(snowflake(e)), 0
-    while True:
-        page = get(f"/channels/{c['id']}/messages", {'after': after, 'limit': 100})
-        if not page: break
-        page.sort(key=lambda m: int(m['id']))
-        done = False
-        for m in page:
-            if int(m['id']) >= end_sf: done = True; break
-            if m.get('type') not in KEEP_TYPES or m['author'].get('bot'): continue
-            mine = m['author']['id'] == me
-            text = m.get('content') or ''
-            if c['type'] == 1: person = label(c)
-            else: person = ('GROUP: ' + label(c)) if mine else name(m['author'])
-            rows.append(dict(person=person, source='Discord', ts=dt.datetime.fromisoformat(m['timestamp']).astimezone().isoformat(),
-                             who='me' if mine else 'them', words=words(text), text=text))
-            n += 1
-        if done or len(page) < 100: break
-        after = page[-1]['id']
-    print(f"{label(c)}: {n} messages")
-write(rows, 'Discord')
+    got = pull(c['id']) or []
+    for m in got:
+        mine = m['author']['id'] == me
+        person = label(c) if c['type'] == 1 else (('GROUP: ' + label(c)) if mine else name(m['author']))
+        rows.append(row(m, person))
+    print(f"{label(c)}: {len(got)} messages")
+save(rows)

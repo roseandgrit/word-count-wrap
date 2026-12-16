@@ -45,7 +45,7 @@ For each app I picked, open its file in `sources/` and check whether this sessio
 - **Export:** light on tokens, both sides of every chat, nothing shows "Seen". But it takes minutes to days to arrive, and I have to request and download it myself.
 - **Browser:** starts right now. But it is heavy on tokens, opening an unread chat shows "Seen", and shared posts can add caption text.
 
-For Discord, lay out the browser route and the fast route from `sources/discord.md` the same way, including the risk to my account, and let me pick.
+For Discord, lay out the browser route and the fast route from `sources/discord.md` the same way, including the risk to my account, and let me pick. Then ask me if any Discord servers are really just me and a few friends; only those servers count.
 
 If I pick any export (including TikTok, which has no other route), walk me through requesting it before anything else, so it arrives while we work on the rest.
 
