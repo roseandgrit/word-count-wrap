@@ -55,7 +55,7 @@ For each source, follow its file in `sources/`. Each one ends by writing rows to
 {"person": "display name", "source": "texts", "ts": "2026-03-14T21:05:00-04:00", "who": "me", "words": 12, "text": "the message"}
 ```
 
-`text` is optional and only used by Step 6. It never leaves `my-data/`.
+Always save `text` in this same pass, even if I haven't asked for card lines yet. Step 6 reads it from here, so no app ever has to be read twice. It never leaves `my-data/`.
 
 - `who` is `me` or `them`. In a group chat, `person` is the sender for their messages, and `GROUP: <chat name>` for mine.
 - Count words with this rule, the same everywhere: `[A-Za-z0-9À-ɏ'’]+` matches one word. Links, photos, stickers, voice notes and reactions count as zero.

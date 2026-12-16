@@ -8,3 +8,5 @@
 5. Skip messages whose `content` is just "Liked a message", "Reacted ... to your message", "sent an attachment", or a shared post or reel's caption.
 
 **Fast route, the browser:** read `instagram.com/direct/inbox/` with Claude in Chrome. Opening an unread thread shows the other person "Seen", so ask first. The message pane scrolls in reverse (`flex-direction: column-reverse`, so `scrollTop` goes negative as you go back in time). Your own messages sit on the right side of the pane. Date separators are the full-width rows. Shared reels add their caption text, so the export is more accurate.
+
+**Save the text on this pass.** Every row gets the message's `text` along with its count, so the card lines in Step 6 never need a second trip through Instagram.

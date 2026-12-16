@@ -9,4 +9,6 @@ Slack is mostly work, so most people in it fall under "anyone I actively work wi
 2. Read each chosen DM's history in the date range, including thread replies. Each message has a `ts` (seconds since 1970) and a `user`.
 3. Skip bot messages, join/leave notices, and huddle or call notices.
 
+**Save the text on this pass.** Every row gets the message's `text` along with its count, so the card lines in Step 6 never need a second trip through Slack.
+
 Never post, react, or mark anything read.
